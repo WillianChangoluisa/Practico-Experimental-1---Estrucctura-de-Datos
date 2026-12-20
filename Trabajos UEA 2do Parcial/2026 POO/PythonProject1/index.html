@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title>Agenda | Contactos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#172033",
+              brand: "#625bf6",
+              mist: "#f5f7fb"
+            },
+            boxShadow: {
+              soft: "0 18px 50px -28px rgba(32, 45, 80, .24)"
+            }
+          }
+        }
+      };
+    </script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body class="min-h-screen bg-mist text-ink antialiased">
+    <header class="border-b border-slate-200/80 bg-white">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
+        <a class="flex items-center gap-3" href="#" aria-label="Agenda, inicio">
+          <span class="grid h-11 w-11 place-items-center rounded-2xl bg-brand text-xl text-white">☎</span>
+          <span>
+            <span class="block text-lg font-bold tracking-tight">agenda<span class="text-brand">.</span></span>
+            <span class="block text-xs text-slate-500">Tus personas, en un solo lugar</span>
+          </span>
+        </a>
+        <span class="hidden rounded-full bg-violet-50 px-3 py-1.5 text-xs font-semibold text-brand sm:inline-flex">
+          Agenda personal
+        </span>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
+      <p id="app-status" class="mb-6 hidden rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status" aria-live="polite"></p>
+      <section class="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <div>
+          <p class="mb-2 text-sm font-semibold uppercase tracking-[.16em] text-brand">Directorio</p>
+          <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Mis contactos</h1>
+          <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500">
+            Organiza tus contactos por categoría, encuentra sus datos y marca tus favoritos.
+          </p>
+        </div>
+        <label class="relative block w-full md:max-w-xs">
+          <span class="sr-only">Buscar contactos</span>
+          <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-400">⌕</span>
+          <input id="search-input" type="search" placeholder="Buscar contacto..."
+            class="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-violet-100" />
+        </label>
+      </section>
+
+      <section id="summary" class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Resumen"></section>
+
+      <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section class="min-w-0 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-soft sm:p-7">
+          <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <h2 class="text-xl font-bold">Directorio de contactos</h2>
+              <p id="contacts-count" class="mt-1 text-sm text-slate-500"></p>
+            </div>
+            <button id="show-all" type="button"
+              class="self-start rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-brand hover:text-brand">
+              Ver todos
+            </button>
+          </div>
+          <nav id="category-filters" class="mb-6 flex flex-wrap gap-2" aria-label="Filtrar por categoría"></nav>
+          <div class="mb-5 rounded-2xl bg-slate-50 p-4">
+            <label for="quick-message" class="block text-sm font-semibold">Mensajes rápidos</label>
+            <select id="quick-message"
+              class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-violet-100">
+            </select>
+            <p class="mt-2 text-xs text-slate-500">Elige un mensaje y pulsa “Mensaje” junto a un contacto. WhatsApp abrirá el texto para que confirmes el envío.</p>
+          </div>
+          <div id="contacts-list" class="space-y-7"></div>
+        </section>
+
+        <aside class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-soft sm:p-6">
+          <div class="mb-6">
+            <p class="text-sm font-semibold uppercase tracking-[.14em] text-brand">Nuevo registro</p>
+            <h2 id="form-title" class="mt-1 text-xl font-bold">Agregar contacto</h2>
+          </div>
+          <form id="contact-form" class="space-y-4">
+            <input id="contact-id" type="hidden" />
+            <label class="block">
+              <span class="mb-1.5 block text-sm font-medium">Nombre completo</span>
+              <input id="name" name="name" required maxlength="80" autocomplete="name" placeholder="Ej. Ana Pérez"
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-violet-100" />
+            </label>
+            <label class="block">
+              <span class="mb-1.5 block text-sm font-medium">Número de teléfono</span>
+              <input id="phone" name="phone" type="tel" required maxlength="25" autocomplete="tel" placeholder="+593 99 123 4567"
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-violet-100" />
+            </label>
+            <label class="block">
+              <span class="mb-1.5 block text-sm font-medium">Correo electrónico</span>
+              <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="ana@correo.com"
+                class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-violet-100" />
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block">
+                <span class="mb-1.5 block text-sm font-medium">Categoría</span>
+                <select id="category" name="category" required
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-violet-100"></select>
+              </label>
+              <label class="block">
+                <span class="mb-1.5 block text-sm font-medium">Edad</span>
+                <input id="age" name="age" type="number" min="0" max="120" required placeholder="25"
+                  class="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-violet-100" />
+              </label>
+            </div>
+            <p class="text-xs text-slate-500">Para la categoría EMERGENCIA, el correo y la edad son opcionales.</p>
+            <label class="flex cursor-pointer items-center gap-3 rounded-xl bg-slate-50 p-3.5">
+              <input id="favorite" name="favorite" type="checkbox" class="h-4 w-4 accent-brand" />
+              <span>
+                <span class="block text-sm font-semibold">Contacto favorito</span>
+                <span class="block text-xs text-slate-500">Añadir a mis contactos destacados</span>
+              </span>
+            </label>
+            <div class="flex gap-2 pt-1">
+              <button id="submit-button" type="submit"
+                class="flex-1 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-violet-200">
+                Guardar contacto
+              </button>
+              <button id="cancel-edit" type="button" class="hidden rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold hover:bg-slate-50">
+                Cancelar
+              </button>
+            </div>
+            <p id="form-message" class="hidden rounded-xl px-3 py-2 text-sm" role="status" aria-live="polite"></p>
+          </form>
+        </aside>
+      </div>
+    </main>
+    <footer class="mx-auto max-w-7xl px-5 pb-8 text-center text-xs text-slate-400 sm:px-8">
+      Los contactos se guardan en este equipo y permanecen después de recargar la página.
+    </footer>
+  </body>
+</html>

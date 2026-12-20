@@ -1,0 +1,3 @@
+.agenda-data/
+__pycache__/
+*.py[cod]
